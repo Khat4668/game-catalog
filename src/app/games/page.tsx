@@ -1,7 +1,7 @@
 import { getGames } from "@/server/services/games";
 import Link from "next/link";
 
-export default async function Games() {
+export default async function GamesPage() {
   const games = await getGames();
   return (
     <div className="flex flex-col items-center justify-center">

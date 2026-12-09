@@ -1,5 +1,5 @@
 import { igdbRequest } from "@/server/igdb/client";
-import { gameListSchema } from "@/server/igdb/schemas";
+import { gameListSchema, gameResponseSchema } from "@/server/igdb/schemas";
 import "server-only";
 import * as z from "zod";
 
@@ -20,12 +20,12 @@ export async function getGameBySlug(slug: string) {
 
   if (!result.success) return null;
 
-  const query = `fields name, slug, cover.image_id;
+  const query = `fields name, slug, cover.image_id, summary, first_release_date, total_rating, total_rating_count, genres.name, platforms.name, screenshots.image_id;
     where slug = "${result.data}";
     limit 1;`;
 
   const data = await igdbRequest("games", query);
-  const games = gameListSchema.parse(data);
+  const games = gameResponseSchema.parse(data);
 
   return games[0] ?? null;
 }

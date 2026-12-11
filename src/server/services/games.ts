@@ -20,7 +20,9 @@ export async function getGameBySlug(slug: string) {
 
   if (!result.success) return null;
 
-  const query = `fields name, slug, cover.image_id, summary, first_release_date, total_rating, total_rating_count, genres.name, platforms.name, screenshots.image_id;
+  const query = `fields name, slug, cover.image_id, summary, first_release_date, 
+    total_rating, total_rating_count, genres.name, platforms.name, screenshots.image_id, 
+    similar_games.name, similar_games.slug, similar_games.cover.image_id;
     where slug = "${result.data}";
     limit 1;`;
 

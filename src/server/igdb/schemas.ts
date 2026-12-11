@@ -38,6 +38,7 @@ export const gameSchema = z.object({
     )
     .optional(),
   screenshots: z.array(igdbImageSchema).optional(),
+  similar_games: z.array(gameListItemSchema).optional(),
 });
 
 export const gameResponseSchema = z.array(gameSchema);

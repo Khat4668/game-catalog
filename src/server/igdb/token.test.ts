@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("getToken", () => {
-  // выполняется перед каждым тестом: чистый модуль и фейковые ключи
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("TWITCH_CLIENT_ID", "test-id");
@@ -9,13 +8,12 @@ describe("getToken", () => {
   });
 
   it("caches the token between calls", async () => {
-    // подделка вместо Twitch
     const fetchMock = vi.fn().mockImplementation(async () => {
       return Response.json({ access_token: "token-1", expires_in: 3600 });
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    // берем свежий модуль
+    // token.ts keeps state in module variables, so import a fresh copy per test
     const { getToken } = await import("./token");
 
     const first = await getToken();

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockTwitchToken = () => {
   const fetchMock = vi.fn().mockImplementation(async () => {
@@ -15,6 +15,10 @@ describe("getToken", () => {
     vi.resetModules();
     vi.stubEnv("TWITCH_CLIENT_ID", "test-id");
     vi.stubEnv("TWITCH_CLIENT_SECRET", "test-secret");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("caches the token between calls", async () => {
@@ -70,6 +74,31 @@ describe("getToken", () => {
     );
 
     expect(await getToken()).toBe("token-1");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("requests a new token 5 minutes before expiry", async () => {
+    const fetchMock = mockTwitchToken();
+
+    const { getToken } = await import("./token");
+
+    const minute = 60 * 1000;
+
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+
+    await getToken();
+
+    vi.setSystemTime(55 * minute - 1000);
+
+    await getToken();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(55 * minute + 1000);
+
+    await getToken();
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

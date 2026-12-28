@@ -55,4 +55,22 @@ describe("getToken", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it("retries after a failed request", async () => {
+    const fetchMock = mockTwitchToken();
+
+    fetchMock.mockImplementationOnce(async () => {
+      return new Response(null, { status: 500 });
+    });
+
+    const { getToken } = await import("./token");
+
+    await expect(getToken()).rejects.toThrow(
+      "Twitch token request failed: 500",
+    );
+
+    expect(await getToken()).toBe("token-1");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
